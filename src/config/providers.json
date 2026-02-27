@@ -1,0 +1,45 @@
+{
+  "exa": {
+    "name": "Exa",
+    "defaultSettings": {
+      "numResults": 10,
+      "type": "auto",
+      "category": "web"
+    },
+    "settingsSchema": {
+      "numResults": { "type": "number", "description": "Number of search results to return" },
+      "type": { "type": "string", "description": "Search type: auto, keyword, or neural" },
+      "category": { "type": "string", "description": "Category: web, news, or code" }
+    }
+  },
+  "tavily": {
+    "name": "Tavily",
+    "defaultSettings": {
+      "maxResults": 10,
+      "includeAnswer": true,
+      "includeRawContent": false,
+      "includeImages": false
+    },
+    "settingsSchema": {
+      "maxResults": { "type": "number", "description": "Maximum number of results" },
+      "includeAnswer": { "type": "boolean", "description": "Include AI-generated answer" },
+      "includeRawContent": { "type": "boolean", "description": "Include raw page content" },
+      "includeImages": { "type": "boolean", "description": "Include relevant images" }
+    }
+  },
+  "linkup": {
+    "name": "LinkUp",
+    "defaultSettings": {
+      "depth": "deep",
+      "outputType": "structured",
+      "includeImages": false,
+      "includeSources": true
+    },
+    "settingsSchema": {
+      "depth": { "type": "string", "description": "Search depth: shallow or deep" },
+      "outputType": { "type": "string", "description": "Output type: search or structured" },
+      "includeImages": { "type": "boolean", "description": "Include images in results" },
+      "includeSources": { "type": "boolean", "description": "Include source URLs" }
+    }
+  }
+}
