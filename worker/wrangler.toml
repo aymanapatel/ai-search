@@ -1,0 +1,6 @@
+name = "linkup-worker"
+main = "src/index.ts"
+compatibility_date = "2024-01-01"
+
+[vars]
+# LINKUP_API_KEY will be set via wrangler secret

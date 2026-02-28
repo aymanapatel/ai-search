@@ -9,11 +9,8 @@ import providerConfigs from "./config/providers.json";
 
 const queryClient = new QueryClient();
 
-const DEFAULT_API_KEY = "ac9a98a8-647d-4071-8c69-ea812ec90742";
-
 function SearchApp() {
   const [provider, setProvider] = useState<Provider>("linkup");
-  const [apiKey, setApiKey] = useState(DEFAULT_API_KEY);
   const [settings, setSettings] = useState<Record<string, unknown>>(
     providerConfigs.linkup.defaultSettings
   );
@@ -25,7 +22,6 @@ function SearchApp() {
   const [query, setQuery] = useState("");
   const [searchParams, setSearchParams] = useState<{
     provider: Provider;
-    apiKey: string;
     query: string;
     userData: UserData;
     settings: Record<string, unknown>;
@@ -38,9 +34,9 @@ function SearchApp() {
   });
 
   const handleSearch = useCallback(() => {
-    if (!query.trim() || !apiKey.trim()) return;
-    setSearchParams({ provider, apiKey, query, userData, settings });
-  }, [provider, apiKey, query, userData, settings]);
+    if (!query.trim()) return;
+    setSearchParams({ provider, query, userData, settings });
+  }, [provider, query, userData, settings]);
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
@@ -50,7 +46,7 @@ function SearchApp() {
             AI Search Integration
           </h1>
           <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
-            Search using Exa or Tavily with your profile context
+            Search using LinkUp with your profile context
           </p>
         </div>
       </header>
@@ -60,13 +56,11 @@ function SearchApp() {
           <div className="lg:col-span-4 space-y-6">
             <SearchConfig
               provider={provider}
-              apiKey={apiKey}
               settings={settings}
               onProviderChange={(p) => {
                 setProvider(p);
                 setSettings(providerConfigs[p].defaultSettings);
               }}
-              onApiKeyChange={setApiKey}
               onSettingsChange={setSettings}
             />
 

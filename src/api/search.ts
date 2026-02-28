@@ -2,24 +2,23 @@ import type { Provider, Source, UserData, RootData } from "../types/search";
 
 interface SearchParams {
   provider: Provider;
-  apiKey: string;
   query: string;
   userData: UserData;
   settings: Record<string, unknown>;
 }
 
 export async function search(params: SearchParams): Promise<RootData> {
-  const { provider, apiKey, query, userData, settings } = params;
+  const { provider, query, userData, settings } = params;
 
   const searchQuery = buildSearchQuery(query, userData);
 
   switch (provider) {
     case "exa":
-      return searchExa(apiKey, searchQuery, userData, settings);
+      return searchExa(searchQuery, userData, settings);
     case "tavily":
-      return searchTavily(apiKey, searchQuery, userData, settings);
+      return searchTavily(searchQuery, userData, settings);
     case "linkup":
-      return searchLinkUp(apiKey, searchQuery, userData);
+      return searchLinkUp(searchQuery, userData);
     default:
       throw new Error(`Unknown provider: ${provider}`);
   }
@@ -33,11 +32,13 @@ function buildSearchQuery(query: string, userData: UserData): string {
 }
 
 async function searchExa(
-  apiKey: string,
   query: string,
   userData: UserData,
   settings: Record<string, unknown>
 ): Promise<RootData> {
+  const apiKey = import.meta.env.VITE_EXA_API_KEY;
+  if (!apiKey) throw new Error("Exa API key not configured");
+
   const response = await fetch("https://api.exa.ai/search", {
     method: "POST",
     headers: {
@@ -74,11 +75,13 @@ async function searchExa(
 }
 
 async function searchTavily(
-  apiKey: string,
   query: string,
   userData: UserData,
   settings: Record<string, unknown>
 ): Promise<RootData> {
+  const apiKey = import.meta.env.VITE_TAVILY_API_KEY;
+  if (!apiKey) throw new Error("Tavily API key not configured");
+
   const response = await fetch("https://api.tavily.com/search", {
     method: "POST",
     headers: {
@@ -116,7 +119,6 @@ async function searchTavily(
 }
 
 async function searchLinkUp(
-  apiKey: string,
   query: string,
   userData: UserData,
 ): Promise<RootData> {
@@ -129,11 +131,13 @@ async function searchLinkUp(
     type: "object",
   });
 
-  const response = await fetch("https://api.linkup.so/v1/search", {
+  const workerUrl = import.meta.env.VITE_WORKER_URL;
+  if (!workerUrl) throw new Error("Worker URL not configured. Set VITE_WORKER_URL in your .env file.");
+
+  const response = await fetch(workerUrl, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      "Authorization": `Bearer ${apiKey}`,
     },
     body: JSON.stringify({
       q: query,
@@ -147,7 +151,7 @@ async function searchLinkUp(
 
   if (!response.ok) {
     const error = await response.text();
-    throw new Error(`LinkUp API error: ${response.status} - ${error}`);
+    throw new Error(`Worker error: ${response.status} - ${error}`);
   }
 
   const data = await response.json();
@@ -155,10 +159,10 @@ async function searchLinkUp(
 
   let sources: Source[] = [];
 
-  // LinkUp returns: { data: { university, yearGraduated, company }, sources: [...] }
   if (data.sources && Array.isArray(data.sources)) {
+    const linkUpData = data.data || {};
     sources = data.sources.map((source: Record<string, unknown>, index: number) => ({
-      content: `University: ${data.data?.university || "N/A"}\nYear Graduated: ${data.data?.yearGraduated || "N/A"}\nCompany: ${data.data?.company || "N/A"}`,
+      content: `University: ${linkUpData.university ?? "N/A"}\nYear Graduated: ${linkUpData.yearGraduated ?? "N/A"}\nCompany: ${linkUpData.company ?? "N/A"}`,
       favicon: "",
       name: (source.title as string) || `Source ${index + 1}`,
       type: "website",
@@ -166,8 +170,6 @@ async function searchLinkUp(
     }));
   }
 
-    console.log("data", data)
-  console.log("sources", sources)
   return {
     data: userData,
     sources,

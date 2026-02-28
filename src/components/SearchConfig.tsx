@@ -4,10 +4,8 @@ import providerConfigs from "../config/providers.json";
 
 interface SearchConfigProps {
   provider: Provider;
-  apiKey: string;
   settings: Record<string, unknown>;
   onProviderChange: (provider: Provider) => void;
-  onApiKeyChange: (apiKey: string) => void;
   onSettingsChange: (settings: Record<string, unknown>) => void;
 }
 
@@ -18,10 +16,8 @@ const providers = Object.entries(providerConfigs).map(([key, value]) => ({
 
 export function SearchConfig({
   provider,
-  apiKey,
   settings,
   onProviderChange,
-  onApiKeyChange,
   onSettingsChange,
 }: SearchConfigProps) {
   const [jsonError, setJsonError] = useState<string | null>(null);
@@ -66,19 +62,6 @@ export function SearchConfig({
             </option>
           ))}
         </select>
-      </div>
-
-      <div>
-        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-          API Key
-        </label>
-        <input
-          type="password"
-          value={apiKey}
-          onChange={(e) => onApiKeyChange(e.target.value)}
-          placeholder={`Enter ${currentConfig.name} API key`}
-          className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-        />
       </div>
 
       <div>
